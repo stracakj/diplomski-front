@@ -1,11 +1,13 @@
 import { Component } from '@angular/core';
+import { HttpTrackingStreamComponent } from './http-tracking-stream/http-tracking-stream.component';
 
 @Component({
   selector: 'app-root',
-  templateUrl: './app.component.html',
-  standalone: false,
-  styleUrl: './app.component.css'
+  standalone: true,
+  imports: [HttpTrackingStreamComponent],
+  template: `<app-http-tracking-stream></app-http-tracking-stream>`,
+  styleUrls: ['./app.component.css'],
 })
 export class AppComponent {
-  title = 'diplomski';
+  title = 'tracking-app';
 }

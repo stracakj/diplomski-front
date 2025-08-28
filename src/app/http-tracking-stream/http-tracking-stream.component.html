@@ -1,0 +1,270 @@
+<div class="dual-stream-container">
+  <div class="header">
+    <h1>🎯 Dual Camera Tracking System</h1>
+    <div class="system-status">
+      <span class="status-dot" [ngClass]="getSystemStatusClass()"></span>
+      {{ getSystemStatus() }}
+    </div>
+  </div>
+
+  <div class="global-controls">
+    <button
+      class="control-btn primary"
+      (click)="connectAllCameras()"
+      [disabled]="areAllConnected()"
+    >
+      ▶️ Connect All
+    </button>
+    <button
+      class="control-btn danger"
+      (click)="stopAllStreams()"
+      [disabled]="!isAnyConnected()"
+    >
+      ⏹️ Stop All
+    </button>
+    <button
+      class="control-btn secondary"
+      (click)="captureAllFrames()"
+      [disabled]="!isAnyConnected()"
+    >
+      📸 Capture All
+    </button>
+    <button class="control-btn info" (click)="toggleFullscreen()">
+      🔍 Fullscreen
+    </button>
+    <button class="control-btn warning" (click)="openAllTestPages()">
+      🌐 Test Pages
+    </button>
+  </div>
+
+  <div class="cameras-grid">
+    <!-- Camera 1 -->
+    <div class="camera-container">
+      <div class="camera-header">
+        <h2>📹 {{ cameras[0].name }}</h2>
+        <div
+          class="connection-status"
+          [ngClass]="cameras[0].isConnected ? 'connected' : 'disconnected'"
+        >
+          <span class="status-indicator"></span>
+          {{ cameras[0].isConnected ? "LIVE" : "CONNECTING" }}
+        </div>
+      </div>
+
+      <div class="stream-display">
+        <img
+          #streamImage1
+          [src]="cameras[0].streamUrl"
+          (load)="onImageLoad(cameras[0])"
+          (error)="onImageError(cameras[0])"
+          class="stream-video"
+          [style.display]="cameras[0].isConnected ? 'block' : 'none'"
+          alt="Camera 1 Live Tracking Stream"
+        />
+
+        <div class="loading-overlay" *ngIf="!cameras[0].isConnected">
+          <div class="loading-content">
+            <div class="spinner"></div>
+            <h3>{{ cameras[0].loadingMessage }}</h3>
+            <p>Connecting to camera 1...</p>
+            <button class="retry-btn" (click)="reconnectCamera(cameras[0])">
+              🔄 Retry
+            </button>
+          </div>
+        </div>
+
+        <!-- Live indicator -->
+        <div class="live-indicator" *ngIf="cameras[0].isConnected">
+          <span class="live-dot"></span>
+          LIVE
+        </div>
+
+        <!-- Stream info overlay -->
+        <div class="stream-info" *ngIf="cameras[0].isConnected">
+          <div>Camera: {{ cameras[0].id }}</div>
+          <div>{{ cameras[0].currentTime | date : "HH:mm:ss" }}</div>
+          <div>Frames: {{ cameras[0].frameCount }}</div>
+        </div>
+
+        <!-- Camera controls -->
+        <div class="camera-controls-overlay">
+          <button
+            class="mini-btn"
+            (click)="captureFrame(cameras[0])"
+            [disabled]="!cameras[0].isConnected"
+          >
+            📸
+          </button>
+          <button
+            class="mini-btn"
+            (click)="toggleCameraFullscreen(0)"
+            [disabled]="!cameras[0].isConnected"
+          >
+            🔍
+          </button>
+        </div>
+      </div>
+
+      <div class="camera-controls">
+        <button
+          class="control-btn primary"
+          (click)="startCameraStream(cameras[0])"
+          [disabled]="cameras[0].isConnected"
+        >
+          ▶️ Start
+        </button>
+        <button
+          class="control-btn danger"
+          (click)="stopCameraStream(cameras[0])"
+          [disabled]="!cameras[0].isConnected"
+        >
+          ⏹️ Stop
+        </button>
+        <button
+          class="control-btn warning"
+          (click)="openCameraTestPage(cameras[0])"
+        >
+          🌐 Test
+        </button>
+      </div>
+    </div>
+
+    <!-- Camera 2 -->
+    <div class="camera-container">
+      <div class="camera-header">
+        <h2>📹 {{ cameras[1].name }}</h2>
+        <div
+          class="connection-status"
+          [ngClass]="cameras[1].isConnected ? 'connected' : 'disconnected'"
+        >
+          <span class="status-indicator"></span>
+          {{ cameras[1].isConnected ? "LIVE" : "CONNECTING" }}
+        </div>
+      </div>
+
+      <div class="stream-display">
+        <img
+          #streamImage2
+          [src]="cameras[1].streamUrl"
+          (load)="onImageLoad(cameras[1])"
+          (error)="onImageError(cameras[1])"
+          class="stream-video"
+          [style.display]="cameras[1].isConnected ? 'block' : 'none'"
+          alt="Camera 2 Live Tracking Stream"
+        />
+
+        <div class="loading-overlay" *ngIf="!cameras[1].isConnected">
+          <div class="loading-content">
+            <div class="spinner"></div>
+            <h3>{{ cameras[1].loadingMessage }}</h3>
+            <p>Connecting to camera 2...</p>
+            <button class="retry-btn" (click)="reconnectCamera(cameras[1])">
+              🔄 Retry
+            </button>
+          </div>
+        </div>
+
+        <!-- Live indicator -->
+        <div class="live-indicator" *ngIf="cameras[1].isConnected">
+          <span class="live-dot"></span>
+          LIVE
+        </div>
+
+        <!-- Stream info overlay -->
+        <div class="stream-info" *ngIf="cameras[1].isConnected">
+          <div>Camera: {{ cameras[1].id }}</div>
+          <div>{{ cameras[1].currentTime | date : "HH:mm:ss" }}</div>
+          <div>Frames: {{ cameras[1].frameCount }}</div>
+        </div>
+
+        <!-- Camera controls -->
+        <div class="camera-controls-overlay">
+          <button
+            class="mini-btn"
+            (click)="captureFrame(cameras[1])"
+            [disabled]="!cameras[1].isConnected"
+          >
+            📸
+          </button>
+          <button
+            class="mini-btn"
+            (click)="toggleCameraFullscreen(1)"
+            [disabled]="!cameras[1].isConnected"
+          >
+            🔍
+          </button>
+        </div>
+      </div>
+
+      <div class="camera-controls">
+        <button
+          class="control-btn primary"
+          (click)="startCameraStream(cameras[1])"
+          [disabled]="cameras[1].isConnected"
+        >
+          ▶️ Start
+        </button>
+        <button
+          class="control-btn danger"
+          (click)="stopCameraStream(cameras[1])"
+          [disabled]="!cameras[1].isConnected"
+        >
+          ⏹️ Stop
+        </button>
+        <button
+          class="control-btn warning"
+          (click)="openCameraTestPage(cameras[1])"
+        >
+          🌐 Test
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stream-options">
+    <div class="option-group">
+      <label>Stream Type:</label>
+      <select [(ngModel)]="selectedStreamType" (change)="updateAllStreamUrls()">
+        <option value="mjpeg">MJPEG Stream (Recommended)</option>
+        <option value="latest">Latest Frame (Polling)</option>
+      </select>
+    </div>
+
+    <div class="option-group">
+      <label>
+        <input type="checkbox" [(ngModel)]="autoReconnect" />
+        Auto-reconnect on error
+      </label>
+    </div>
+  </div>
+
+  <div class="stream-stats">
+    <h3>📊 System Statistics</h3>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <span class="stat-label">Camera 1 Status:</span>
+        <span class="stat-value">{{ cameras[0].connectionStatus }}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Camera 1 Frames:</span>
+        <span class="stat-value">{{ cameras[0].frameCount }}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Camera 2 Status:</span>
+        <span class="stat-value">{{ cameras[1].connectionStatus }}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Camera 2 Frames:</span>
+        <span class="stat-value">{{ cameras[1].frameCount }}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Total Frames:</span>
+        <span class="stat-value">{{ getTotalFrames() }}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">System Uptime:</span>
+        <span class="stat-value">{{ getSystemUptime() }}</span>
+      </div>
+    </div>
+  </div>
+</div>
